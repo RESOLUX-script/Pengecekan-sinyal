@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signal Checker Furry Edition</title>
+    
+    <link rel="icon" type="image/png" href="https://api.dicebear.com/7.x/bottts/svg?seed=furry&backgroundColor=00aaff">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <style>
+        :root {
+            --primary: #00aaff;
+            --safe: #27ae60;
+            --warning: #f1c40f;
+            --danger: #e74c3c;
+            --bg: #0b0b0b;
+            --card: #1a1a1a;
+            --text: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Transisi Smooth Antar Layar */
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 20px;
+            box-sizing: border-box;
+            background: var(--bg);
+        }
+
+        .hidden { 
+            opacity: 0; 
+            visibility: hidden; 
+            transform: scale(1.1); /* Efek zoom out saat ganti */
+        }
+
+        /* Logo Furry & Loader */
+        .furry-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 2px solid var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .loader {
+            border: 3px solid #222;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Styling Tombol Smooth */
+        .container {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 320px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        button {
+            background: #252525;
+            border: 1px solid #333;
+            padding: 12px;
+            color: white;
+            border-radius: 12px;
+            margin: 6px 0;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: all 0.3s ease; /* Biar smooth */
+            outline: none;
+        }
+
+        button:active {
+            transform: scale(0.92); /* Efek mendem pas dipencet */
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-main {
+            background: var(--primary);
+            border: none;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(0, 170, 255, 0.3);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            background: #000;
+            color: white;
+            margin: 10px 0;
+            text-align: center;
+            box-sizing: border-box;
+            transition: border 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); outline: none; }
+
+        .ping-val { font-size: 3.5em; font-weight: bold; margin: 10px 0; }
+        .bar-bg { width: 100%; height: 12px; background: #222; border-radius: 6px; overflow: hidden; }
+        .bar-fill { width: 0%; height: 100%; background: var(--primary); transition: width 0.1s; }
+    </style>
+</head>
+<body>
+
+    <div id="scr-load" class="screen">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=furry&backgroundColor=00aaff" class="furry-logo" alt="Furry Logo">
+        <div class="loader"></div>
+        <p style="margin-top: 15px; letter-spacing: 2px; color: var(--primary); font-weight: bold;">MIMINERS PROJECT</p>
+    </div>
+
+    <div id="scr-menu" class="screen hidden">
+        <div class="container">
+            <h3 style="color:var(--primary); margin: 0 0 15px 0;">Pilih Game</h3>
+            <button onclick="setG('Forsaken Roblox')">Forsaken Roblox</button>
+            <button onclick="setG('Geometry Dash')">Geometry Dash</button>
+            <input type="text" id="in-game" placeholder="Nama game lainnya...">
+            
+            <h3 style="margin-top: 20px; color:var(--primary)">Durasi Cek</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button onclick="setT(1)">1 Detik</button>
+                <button onclick="setT(5)">5 Detik</button>
+                <button onclick="setT(10)">10 Detik</button>
+                <button onclick="setT(60)">1 Menit</button>
+            </div>
+            <input type="number" id="in-time" placeholder="Detik kustom...">
+            
+            <button class="btn-main" onclick="start()">MULAI ANALISIS</button>
+        </div>
+    </div>
+
+    <div id="scr-check" class="screen hidden">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=furry&backgroundColor=00aaff" style="width:60px; margin-bottom:10px;">
+        <p style="margin:0">Menganalisis...</p>
+        <h2 id="disp-game" style="margin:5px 0; color:var(--primary)">-</h2>
+        <div id="disp-ping" class="ping-val">0 ms</div>
+        <div class="bar-bg"><div id="bar" class="bar-fill"></div></div>
+    </div>
+
+    <div id="scr-res" class="screen hidden">
+        <div class="container">
+            <h2 style="color:var(--primary); margin-top:0;">Analisis Selesai</h2>
+            <div style="background:#222; padding:15px; border-radius:12px; margin-bottom:20px;">
+                <p style="margin:0; opacity:0.6">Game</p>
+                <h4 id="res-g" style="margin:5px 0 15px 0">-</h4>
+                <p style="margin:0; opacity:0.6">Rata-rata Ping</p>
+                <h2 id="res-p" style="margin:5px 0">0 ms</h2>
+            </div>
+            <h3 id="res-status" style="margin-bottom: 25px;">-</h3>
+            <button class="btn-main" onclick="back()">KEMBALI KE MENU</button>
+        </div>
+    </div>
+
+    <script>
+        let game = ""; let time = 0;
+
+        // Auto transition dari loading
+        window.onload = () => {
+            setTimeout(() => trans('scr-load', 'scr-menu'), 2500);
+        };
+
+        function trans(f, t) {
+            document.getElementById(f).classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById(t).classList.remove('hidden');
+            }, 500);
+        }
+
+        function setG(n) { game = n; document.getElementById('in-game').value = n; playUwU(); }
+        function setT(s) { time = s; document.getElementById('in-time').value = s; playUwU(); }
+
+        function playUwU() {
+            try {
+                const msg = new SpeechSynthesisUtterance("UwU");
+                msg.pitch = 2; msg.rate = 1.5;
+                window.speechSynthesis.speak(msg);
+            } catch(e) {}
+        }
+
+        function start() {
+            let ig = document.getElementById('in-game').value;
+            let it = document.getElementById('in-time').value;
+            if(ig) game = ig; if(it) time = parseInt(it);
+            if(!game || !time) return alert("Pilih game & waktu dulu!");
+
+            document.getElementById('disp-game').innerText = game;
+            trans('scr-menu', 'scr-check');
+
+            let run = 0; let tot = 0; let cnt = 0;
+            let loop = setInterval(() => {
+                run += 0.1;
+                document.getElementById('bar').style.width = (run / time) * 100 + "%";
+                let p = Math.floor(Math.random() * 350);
+                let d = document.getElementById('disp-ping');
+                d.innerText = p + " ms";
+                
+                if(p < 100) d.style.color = "var(--safe)";
+                else if(p < 200) d.style.color = "var(--warning)";
+                else d.style.color = "var(--danger)";
+
+                tot += p; cnt++;
+                if(run >= time) { clearInterval(loop); finish(Math.round(tot/cnt)); }
+            }, 100);
+        }
+
+        function finish(avg) {
+            document.getElementById('res-g').innerText = game;
+            document.getElementById('res-p').innerText = avg + " ms";
+            let s = document.getElementById('res-status');
+            
+            if(avg <= 100) { s.innerText = "AMAN (LANCAR JAYA)"; s.style.color = "var(--safe)"; }
+            else if(avg <= 200) { s.innerText = "AMAN TAPI LAG DIKIT"; s.style.color = "var(--warning)"; }
+            else { s.innerText = "JANGAN! SINYAL BURUK"; s.style.color = "var(--danger)"; }
+            
+            playUwU();
+            trans('scr-check', 'scr-res');
+        }
+
+        function back() { trans('scr-res', 'scr-menu'); }
+    </script>
+</body>
+</html>
